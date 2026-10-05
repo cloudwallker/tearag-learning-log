@@ -1,8 +1,8 @@
 # TeaRAG Learning Log
 
-A learning record of agentic retrieval, evidence filtering, and stopping decisions.
+Learning notes on low-resource TeaRAG retrieval, evidence filtering and stopping diagnostics.
 
-**This notebook documents a low-resource TeaRAG workflow adaptation, what it taught me, and the questions still open.** The research work is paused; this publication organizes the existing progress.
+**Follow the recorded adaptation from BM25 retrieval and source-linked graph filtering to search/answer decisions, cost accounting and diagnostic branch plans.** Research development is paused; this repository preserves the learning notes and a three-example smoke-run summary.
 
 English | [中文](README_ZH.md)
 
@@ -46,11 +46,11 @@ This run finished before the research pause. It used the first three training ex
 | Online planning/answer tokens | 1,467 |
 | Total elapsed time | 124.98 seconds |
 
-**Three nonrandom smoke examples demonstrate an executable workflow. They do not establish benchmark performance, a successful official reproduction, or an effective new stopping policy.** No new question inference was run for this publication.
+The three nonrandom training examples check workflow execution. Benchmark evaluation and paired stopping-policy experiments remain pending; the summary records the run completed before the research pause.
 
 ## Validation and remaining work
 
-The basic implementation's last recorded full test run passed 28 tests. The new audit, reread, and branch modules separately passed 9, 7, and 10 synthetic tests; these counts are not a final integrated test result.
+The basic implementation's last recorded full test run passed 28 tests. The new audit, reread, and branch modules separately passed 9, 7, and 10 synthetic tests; final integration validation remains pending.
 
 One audit issue remains: omission and truncation IDs can be inconsistent with the evidence provenance or actual shortening. The next implementation step is to add negative cases and fix that validation, then independently review the branch changes and run synthetic integration checks.
 
