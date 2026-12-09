@@ -7,9 +7,9 @@ from pathlib import Path
 def summarize(data):
     total, graph, online = (data[key] for key in ("input_and_output_tokens", "kg_tokens", "online_tokens"))
     completed, calls = data["completed"], data["model_calls"]
-    if not data["usage_complete"]:
+    if data["usage_complete"] is not True:
         raise ValueError("token accounting is incomplete")
-    if any(type(v) is not int or v < 0 for v in (total, graph, online, completed, calls)):
+    if any(type(v) is not int or v < 0 for v in (total, graph, online, completed, calls, data["n"])):
         raise ValueError("counts must be non-negative integers")
     if graph + online != total or completed > data["n"]:
         raise ValueError("inconsistent summary totals")
