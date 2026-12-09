@@ -65,3 +65,9 @@
 主要来源：[TeaRAG 论文](https://arxiv.org/html/2511.05385v2)、[官方仓库](https://github.com/Applied-Machine-Learning-Lab/TeaRAG)、[HotpotQA](https://hotpotqa.github.io/) 与[官方答案评测脚本](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py)。
 
 整理于 2026-10-01。维护者：[cloudwallker](https://github.com/cloudwallker)。
+
+从既有小样本记录拆解建图与在线阶段的 Token 占比及每个完成样例的平均调用次数，并保留原始样本限制。
+
+```sh
+python scripts/smoke_costs.py results/smoke-summary.json
+```

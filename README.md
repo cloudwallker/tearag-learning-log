@@ -65,3 +65,9 @@ The planned mechanism study compares accepting the existing stop, rereading one 
 Primary sources: [TeaRAG paper](https://arxiv.org/html/2511.05385v2), [TeaRAG repository](https://github.com/Applied-Machine-Learning-Lab/TeaRAG), [HotpotQA](https://hotpotqa.github.io/), and the [official answer evaluator](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py).
 
 Organized on October 1, 2026. Maintained by [cloudwallker](https://github.com/cloudwallker).
+
+Calculate graph and online token shares and average calls per completed example from a recorded smoke summary. The output carries the original sample size and limitations.
+
+```sh
+python scripts/smoke_costs.py results/smoke-summary.json
+```
