@@ -71,3 +71,5 @@ Calculate graph and online token shares and average calls per completed example 
 ```sh
 python scripts/smoke_costs.py results/smoke-summary.json
 ```
+
+The report divides total tokens, including work on unfinished examples, by the number completed. When the log records `kg_extraction_calls`, it also separates graph extraction from the remaining online calls. In this smoke run, the graph used 7,700 tokens across 30 calls and the online stage used 1,467 across 6. Missing stage counts or zero denominators yield `null` for the affected rates.

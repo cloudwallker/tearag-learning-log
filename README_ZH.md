@@ -71,3 +71,5 @@
 ```sh
 python scripts/smoke_costs.py results/smoke-summary.json
 ```
+
+总 token 数包含未完成样本消耗的部分，按完成题数分摊。若日志记录了 `kg_extraction_calls`，还会分别计算建图与其余在线调用的平均 token 消耗。这次流程检查中，建图调用 30 次、消耗 7,700 个 token，在线调用 6 次、消耗 1,467 个。缺少分阶段调用数或分母为零时，对应均值显示为 `null`。
