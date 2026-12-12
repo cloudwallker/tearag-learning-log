@@ -4,6 +4,18 @@ from smoke_costs import reuse_scenario, summarize
 
 
 class SmokeCostTests(unittest.TestCase):
+    def test_capacity_accounts_for_one_time_graph(self):
+        from smoke_costs import budget_capacity
+        data = dict(usage_complete=True, n=1, completed=1, model_calls=2,
+                    input_and_output_tokens=5, kg_tokens=3, online_tokens=2, limitation="smoke")
+        self.assertEqual(budget_capacity(data, 9)["capacity"],
+                         {"budget": 9, "rebuild_runs": 1, "reuse_runs": 3})
+        data.update(input_and_output_tokens=3, online_tokens=0)
+        self.assertIsNone(budget_capacity(data, 3)["capacity"]["reuse_runs"])
+        self.assertEqual(budget_capacity(data, 2)["capacity"]["reuse_runs"], 0)
+        with self.assertRaises(ValueError):
+            budget_capacity(data, -1)
+
     def test_only_complete_boolean_usage_is_counted(self):
         sample = dict(usage_complete=True, n=2, completed=2, model_calls=3,
                       input_and_output_tokens=4, kg_tokens=1, online_tokens=3, limitation="sample")

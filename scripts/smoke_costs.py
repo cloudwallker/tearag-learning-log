@@ -51,16 +51,35 @@ def reuse_scenario(data, runs):
     return result
 
 
+def budget_capacity(data, budget):
+    """Maximum whole runs for a fixed budget. A free run has no finite cap."""
+    if type(budget) is not int or budget < 0:
+        raise ValueError("budget must be a non-negative integer")
+    result = summarize(data)
+    total, graph, online = data["input_and_output_tokens"], data["kg_tokens"], data["online_tokens"]
+    result["capacity"] = {
+        "budget": budget,
+        "rebuild_runs": budget // total if total else None,
+        "reuse_runs": 0 if budget < graph else ((budget - graph) // online if online else None),
+    }
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="path to the saved input file")
-    parser.add_argument("--runs", type=int,
+    scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument("--budget", type=int, help="token budget for whole repeated runs")
+    scenario.add_argument("--runs", type=int,
                         help="estimate savings if one graph served this many identical runs")
     args = parser.parse_args()
     try:
         with args.input.open(encoding="utf-8-sig") as source:
             data = json.load(source)
-        result = summarize(data) if args.runs is None else reuse_scenario(data, args.runs)
+        if args.budget is not None:
+            result = budget_capacity(data, args.budget)
+        else:
+            result = summarize(data) if args.runs is None else reuse_scenario(data, args.runs)
         output = json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False)
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
         parser.exit(2, f"Invalid input: {exc}\n")
