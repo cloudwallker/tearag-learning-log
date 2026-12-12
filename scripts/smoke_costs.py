@@ -29,14 +29,38 @@ def summarize(data):
             "limitation": data["limitation"]}
 
 
+def reuse_scenario(data, runs):
+    """Model repeated runs of exactly the same workload using one graph."""
+    if type(runs) is not int or runs < 1:
+        raise ValueError("runs must be a positive integer")
+    result = summarize(data)
+    rebuild_tokens = data["input_and_output_tokens"] * runs
+    reused_tokens = data["kg_tokens"] + data["online_tokens"] * runs
+    saved_tokens = rebuild_tokens - reused_tokens
+    graph_calls = result["graph_calls"]
+    saved_calls = graph_calls * (runs - 1) if graph_calls is not None else None
+    result["reuse_scenario"] = {
+        "assumption": "Same recorded workload and online cost each run, graph built once.",
+        "runs": runs,
+        "rebuild_tokens": rebuild_tokens,
+        "reuse_tokens": reused_tokens,
+        "tokens_saved": saved_tokens,
+        "fraction_saved": saved_tokens / rebuild_tokens if rebuild_tokens else None,
+        "calls_saved": saved_calls,
+    }
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="path to the saved input file")
+    parser.add_argument("--runs", type=int,
+                        help="estimate savings if one graph served this many identical runs")
     args = parser.parse_args()
     try:
         with args.input.open(encoding="utf-8-sig") as source:
             data = json.load(source)
-        result = summarize(data)
+        result = summarize(data) if args.runs is None else reuse_scenario(data, args.runs)
         output = json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False)
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
         parser.exit(2, f"Invalid input: {exc}\n")

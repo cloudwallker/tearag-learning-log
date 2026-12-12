@@ -1,6 +1,6 @@
 import unittest
 
-from smoke_costs import summarize
+from smoke_costs import reuse_scenario, summarize
 
 
 class SmokeCostTests(unittest.TestCase):
@@ -33,3 +33,29 @@ class SmokeCostTests(unittest.TestCase):
                                 kg_extraction_calls=0, limitation="sample"))
         for key in ("online_tokens_per_call", "graph_tokens_per_call", "tokens_per_completed"):
             self.assertIsNone(result[key])
+
+    def test_graph_reuse_keeps_actuals_and_counts_only_repeated_graph_work(self):
+        sample = dict(usage_complete=True, n=3, completed=2, model_calls=5,
+                      input_and_output_tokens=50, kg_tokens=30, online_tokens=20,
+                      kg_extraction_calls=3, limitation="sample")
+        result = reuse_scenario(sample, 3)
+        scenario = result.pop("reuse_scenario")
+        self.assertEqual(result, summarize(sample))
+        self.assertEqual(scenario["rebuild_tokens"], 150)
+        self.assertEqual(scenario["reuse_tokens"], 90)
+        self.assertEqual(scenario["tokens_saved"], 60)
+        self.assertEqual(scenario["fraction_saved"], .4)
+        self.assertEqual(scenario["calls_saved"], 6)
+        self.assertEqual(reuse_scenario(sample, 1)["reuse_scenario"]["tokens_saved"], 0)
+        for runs in (True, 0, -1, 1.2):
+            with self.assertRaises(ValueError):
+                reuse_scenario(sample, runs)
+        with self.assertRaises(ValueError):
+            reuse_scenario(dict(sample, usage_complete=False), 2)
+
+    def test_legacy_zero_usage_has_no_call_or_fraction_estimate(self):
+        sample = dict(usage_complete=True, n=0, completed=0, model_calls=0,
+                      input_and_output_tokens=0, kg_tokens=0, online_tokens=0, limitation="sample")
+        scenario = reuse_scenario(sample, 2)["reuse_scenario"]
+        self.assertIsNone(scenario["calls_saved"])
+        self.assertIsNone(scenario["fraction_saved"])
