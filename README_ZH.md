@@ -79,3 +79,7 @@ python scripts/smoke_costs.py results/smoke-summary.json
 ## 按预算估算轮数
 
 运行 `python scripts/smoke_costs.py results/smoke-summary.json --budget 20000`，比较每轮重建和只建一次图时可完成的整轮数。固定成本假设下没有有限上限时返回 null。仅使用已有三条样例。
+
+## 估算定期刷新图谱的成本
+
+`python scripts/smoke_costs.py results/smoke-summary.json --runs 5 --refresh-every 2` 假设每两轮刷新一次图谱，第 1、3、5 轮各构建一次。按这份记录估算共需 30,435 个 token，同时给出与逐轮重建、全程复用的成本差额。缺失的调用次数保留为空值。

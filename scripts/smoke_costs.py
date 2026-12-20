@@ -65,6 +65,26 @@ def budget_capacity(data, budget):
     return result
 
 
+def refresh_scenario(data, runs, refresh_every):
+    """Rebuild before the first workload of each group, including a partial last group."""
+    if type(refresh_every) is not int or refresh_every < 1:
+        raise ValueError("refresh interval must be a positive integer")
+    result = reuse_scenario(data, runs)
+    baseline = result["reuse_scenario"]
+    builds = (runs + refresh_every - 1) // refresh_every
+    total = builds * data["kg_tokens"] + runs * data["online_tokens"]
+    calls = result["graph_calls"]
+    result["refresh_scenario"] = {
+        "refresh_every": refresh_every,
+        "graph_builds": builds,
+        "total_tokens": total,
+        "saved_vs_rebuild": baseline["rebuild_tokens"] - total,
+        "extra_vs_reuse": total - baseline["reuse_tokens"],
+        "calls_saved_vs_rebuild": None if calls is None else (runs - builds) * calls,
+    }
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="path to the saved input file")
@@ -72,11 +92,17 @@ def main():
     scenario.add_argument("--budget", type=int, help="token budget for whole repeated runs")
     scenario.add_argument("--runs", type=int,
                         help="estimate savings if one graph served this many identical runs")
+    parser.add_argument("--refresh-every", type=int, metavar="N",
+                        help="rebuild the graph every N workloads, requires --runs")
     args = parser.parse_args()
+    if args.refresh_every is not None and args.runs is None:
+        parser.error("--refresh-every requires --runs")
     try:
         with args.input.open(encoding="utf-8-sig") as source:
             data = json.load(source)
-        if args.budget is not None:
+        if args.refresh_every is not None:
+            result = refresh_scenario(data, args.runs, args.refresh_every)
+        elif args.budget is not None:
             result = budget_capacity(data, args.budget)
         else:
             result = summarize(data) if args.runs is None else reuse_scenario(data, args.runs)

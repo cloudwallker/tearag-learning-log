@@ -79,3 +79,7 @@ Add `--runs 3` to compare rebuilding the graph on each run with building it once
 ## Token budget
 
 Run `python scripts/smoke_costs.py results/smoke-summary.json --budget 20000` to compare whole workloads with and without graph reuse. A null capacity means no finite limit under the fixed-cost assumption. This estimate uses the three recorded examples only.
+
+## Plan periodic graph refreshes
+
+`python scripts/smoke_costs.py results/smoke-summary.json --runs 5 --refresh-every 2` estimates three graph builds, at runs 1, 3 and 5. The fixed workload costs 30,435 tokens. The report compares this estimate with rebuilding every time and reusing a single graph. Missing call counts stay null.

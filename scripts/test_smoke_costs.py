@@ -4,6 +4,21 @@ from smoke_costs import reuse_scenario, summarize
 
 
 class SmokeCostTests(unittest.TestCase):
+    def test_refresh_schedule_handles_partial_groups_and_missing_calls(self):
+        from smoke_costs import refresh_scenario
+        data = dict(usage_complete=True, n=1, completed=1, model_calls=3,
+                    input_and_output_tokens=5, kg_tokens=3, online_tokens=2, limitation="example")
+        result = refresh_scenario(data, 5, 2)["refresh_scenario"]
+        self.assertEqual((result["graph_builds"], result["total_tokens"]), (3, 19))
+        self.assertEqual((result["saved_vs_rebuild"], result["extra_vs_reuse"]), (6, 6))
+        self.assertIsNone(result["calls_saved_vs_rebuild"])
+        data["kg_extraction_calls"] = 2
+        self.assertEqual(refresh_scenario(data, 5, 9)["refresh_scenario"]["calls_saved_vs_rebuild"], 8)
+        self.assertEqual(refresh_scenario(data, 5, 1)["refresh_scenario"]["total_tokens"], 25)
+        for interval in (False, 0, -1, 1.5):
+            with self.assertRaises(ValueError):
+                refresh_scenario(data, 5, interval)
+
     def test_capacity_accounts_for_one_time_graph(self):
         from smoke_costs import budget_capacity
         data = dict(usage_complete=True, n=1, completed=1, model_calls=2,
